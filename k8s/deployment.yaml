@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wine-ml-app
+  labels:
+    app: wine-ml
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wine-ml
+  template:
+    metadata:
+      labels:
+        app: wine-ml
+    spec:
+      containers:
+      - name: wine-ml
+        image: wine-quality-ml:v1  # Note: Use imagePullPolicy: Never for Minikube local images
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wine-ml-service
+  labels:
+    app: wine-ml
+spec:
+  selector:
+    app: wine-ml
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: LoadBalancer
